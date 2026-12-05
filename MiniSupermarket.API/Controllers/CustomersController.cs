@@ -77,8 +77,9 @@ namespace MiniSupermarket.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = newCustomer.CustomerId }, newCustomer);
         }
 
-        // 5. UPDATE: Cập nhật thông tin khách hàng (PUT /api/customers/{id})
+        // 5. UPDATE: Chỉ tài khoản có Role = Admin mới được phép cập nhật khách hàng (PUT /api/customers/{id})
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public IActionResult Update(int id, [FromBody] Customer updateCustomer)
         {
             var customer = _customers.FirstOrDefault(c => c.CustomerId == id);

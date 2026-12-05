@@ -29,9 +29,11 @@ namespace MiniSupermarket.WinForms
         // Tự động tải danh sách khách hàng và phân quyền giao diện khi mở Form
         private async void FormCustomerManagement_Load(object sender, EventArgs e)
         {
-            // Phân quyền giao diện: Chỉ Admin mới được phép thao tác nút Xóa khách hàng
+            // Phân quyền giao diện: Chỉ Admin mới được phép thao tác nút Sửa và Xóa khách hàng
             if (SessionManager.CurrentRole != "Admin")
             {
+                btnUpdate.Enabled = false;
+                btnUpdate.Text = "Sửa (Chỉ Admin)";
                 btnDelete.Enabled = false;
                 btnDelete.Text = "Xóa (Chỉ Admin)";
             }
