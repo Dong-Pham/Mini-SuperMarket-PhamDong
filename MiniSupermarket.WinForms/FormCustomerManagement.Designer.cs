@@ -120,6 +120,7 @@ namespace MiniSupermarket.WinForms
             // 
             txtAddress.Location = new Point(505, 20);
             txtAddress.Name = "txtAddress";
+            txtAddress.PlaceholderText = "Số nhà, tên đường, phường, thành phố";
             txtAddress.Size = new Size(250, 23);
             txtAddress.TabIndex = 7;
             // 

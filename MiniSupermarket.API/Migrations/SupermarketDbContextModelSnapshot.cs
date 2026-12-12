@@ -148,6 +148,7 @@ namespace MiniSupermarket.API.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CustomerId"));
 
                     b.Property<string>("Address")
+                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
@@ -184,7 +185,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 1,
-                            Address = "123 Lê Lợi, Quận 1, TP.HCM",
+                            Address = "123 Lê Lợi, Phường Bến Nghé, TP.HCM",
                             CustomerName = "Trần Văn Hoàng",
                             MembershipRank = "Bạc",
                             PhoneNumber = "0903123456",
@@ -193,7 +194,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 2,
-                            Address = "45 Điện Biên Phủ, Quận Bình Thạnh, TP.HCM",
+                            Address = "45 Điện Biên Phủ, Phường 25, TP.HCM",
                             CustomerName = "Nguyễn Thị Kim Loan",
                             MembershipRank = "Vàng",
                             PhoneNumber = "0918234567",
@@ -202,7 +203,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 3,
-                            Address = "88 Nam Kỳ Khởi Nghĩa, Quận 3, TP.HCM",
+                            Address = "88 Nam Kỳ Khởi Nghĩa, Phường Bến Thành, TP.HCM",
                             CustomerName = "Lê Minh Trí",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0977345678",
@@ -211,7 +212,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 4,
-                            Address = "102 Quang Trung, Quận Gò Vấp, TP.HCM",
+                            Address = "102 Quang Trung, Phường 10, TP.HCM",
                             CustomerName = "Phạm Hồng Nhung",
                             MembershipRank = "Bạch Kim",
                             PhoneNumber = "0988456789",
@@ -220,7 +221,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 5,
-                            Address = "15 Phan Xích Long, Quận Phú Nhuận, TP.HCM",
+                            Address = "15 Phan Xích Long, Phường 2, TP.HCM",
                             CustomerName = "Võ Thành Nam",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0909567890",
@@ -229,7 +230,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 6,
-                            Address = "234 Hoàng Văn Thụ, Quận Tân Bình, TP.HCM",
+                            Address = "234 Hoàng Văn Thụ, Phường 4, TP.HCM",
                             CustomerName = "Đỗ Thị Mỹ Duyên",
                             MembershipRank = "Bạc",
                             PhoneNumber = "0933678901",
@@ -238,7 +239,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 7,
-                            Address = "312 Ba Tháng Hai, Quận 10, TP.HCM",
+                            Address = "312 Ba Tháng Hai, Phường 12, TP.HCM",
                             CustomerName = "Hoàng Quốc Bảo",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0944789012",
@@ -247,7 +248,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 8,
-                            Address = "56 Nguyễn Thị Thập, Quận 7, TP.HCM",
+                            Address = "56 Nguyễn Thị Thập, Phường Tân Phong, TP.HCM",
                             CustomerName = "Bùi Lan Hương",
                             MembershipRank = "Vàng",
                             PhoneNumber = "0966890123",
@@ -256,7 +257,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 9,
-                            Address = "79 Kinh Dương Vương, Quận Bình Tân, TP.HCM",
+                            Address = "79 Kinh Dương Vương, Phường An Lạc, TP.HCM",
                             CustomerName = "Đặng Tuấn Kiệt",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0922901234",
@@ -265,7 +266,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 10,
-                            Address = "18 Hoàng Diệu, Quận 4, TP.HCM",
+                            Address = "18 Hoàng Diệu, Phường 2, TP.HCM",
                             CustomerName = "Ngô Thanh Vân",
                             MembershipRank = "Bạch Kim",
                             PhoneNumber = "0971012345",
@@ -274,7 +275,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 11,
-                            Address = "405 Lê Văn Khương, Quận 12, TP.HCM",
+                            Address = "405 Lê Văn Khương, Phường Thới An, TP.HCM",
                             CustomerName = "Trương Đình Trọng",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0982123456",
@@ -283,7 +284,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 12,
-                            Address = "123 Long Thuận, TP. Thủ Đức",
+                            Address = "123 Long Thuận, Phường Long Thạnh Mỹ, TP. Thủ Đức",
                             CustomerName = "Lý Mỹ Lệ",
                             MembershipRank = "Bạc",
                             PhoneNumber = "0904234567",
@@ -292,7 +293,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 13,
-                            Address = "67 Lũy Bán Bích, Quận Tân Phú, TP.HCM",
+                            Address = "67 Lũy Bán Bích, Phường 8, TP.HCM",
                             CustomerName = "Vũ Đức Thịnh",
                             MembershipRank = "Bạc",
                             PhoneNumber = "0915345678",
@@ -301,7 +302,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 14,
-                            Address = "142 Phạm Thế Hiển, Quận 8, TP.HCM",
+                            Address = "142 Phạm Thế Hiển, Phường 4, TP.HCM",
                             CustomerName = "Phan Bích Thủy",
                             MembershipRank = "Vàng",
                             PhoneNumber = "0936456789",
@@ -310,7 +311,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             CustomerId = 15,
-                            Address = "89 An Dương Vương, Quận 5, TP.HCM",
+                            Address = "89 An Dương Vương, Phường 4, TP.HCM",
                             CustomerName = "Dương Gia Huy",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0977567890",
