@@ -9,6 +9,8 @@ namespace MiniSupermarket.WinForms
     {
         // Lưu trữ JWT Token nhận từ Server sau khi đăng nhập thành công
         public static string JwtToken { get; set; } = string.Empty;
+        // Lưu trữ tên đăng nhập hiện tại
+        public static string CurrentUsername { get; set; } = string.Empty;
         // Lưu trữ vai trò người dùng (Admin / Cashier) để phân quyền giao diện
         public static string CurrentRole { get; set; } = string.Empty;
     }
@@ -20,6 +22,18 @@ namespace MiniSupermarket.WinForms
         {
             BaseAddress = new Uri("https://localhost:7138/api/") // Khớp với cổng HTTPS của MiniSupermarket.API
         };
+
+        public static HttpClient Client
+        {
+            get
+            {
+                _client.DefaultRequestHeaders.Authorization =
+                    string.IsNullOrEmpty(SessionManager.JwtToken)
+                        ? null
+                        : new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+                return _client;
+            }
+        }
 
         // Hàm gọi API đăng nhập lấy Token
         public static async Task<bool> LoginAsync(string username, string password)

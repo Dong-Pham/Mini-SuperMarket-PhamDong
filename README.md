@@ -120,3 +120,40 @@ Mini-SuperMarket-PhamDong/
 - **Họ tên sinh viên:** Phạm Đông
 - **Mã sinh viên:** 2124110247
 - **Lớp học phần:** CCQ2411G
+
+---
+
+# Buổi 4 - WinForms Shell, điều hướng động và RBAC
+
+## Kiến trúc FormMainShell
+
+- `FormMainShell` sử dụng bố cục Sidebar bên trái, Header phía trên và `panelMainContent` ở vùng trung tâm.
+- Các form nghiệp vụ được nhúng theo mô hình Single-Form:
+  - `TopLevel = false`
+  - `FormBorderStyle = None`
+  - `Dock = Fill`
+- Khi chuyển form, form con hiện tại được đóng và giải phóng trước khi form mới được thêm vào vùng chứa.
+- Màn hình đăng nhập và thanh bên dùng tên Bách hóa Tổng hợp Thiên Ân. Nút menu đang chọn có nền xanh lá, còn tiêu đề Header hiển thị tên màn hình đang mở.
+
+## Form con động
+
+- `FormPOS`: quét mã vạch, giỏ hàng, tính tiền thừa và thanh toán.
+- `FormProductManagement`: xem, tìm, thêm, sửa, xóa sản phẩm và tồn kho.
+- `FormCategoryManagement`: quản lý danh mục nhóm hàng.
+- `FormCustomerManagement`: quản lý khách hàng thành viên.
+- `FormUserManagement`: tạo tài khoản, đặt lại mật khẩu và khóa/mở tài khoản.
+- `FormQuickReport`: xem tổng hóa đơn, doanh thu và mặt hàng bán chạy theo ngày.
+
+## Phân quyền 3 vai trò
+
+| Vai trò | Form khởi chạy mặc định | Form được phép mở |
+|---|---|---|
+| Admin | FormCategoryManagement | POS, Danh mục, Sản phẩm, Khách hàng, Báo cáo, Tài khoản |
+| Cashier | FormPOS | POS, Khách hàng |
+| Warehouse | FormProductManagement | Danh mục, Sản phẩm |
+
+Ngoài việc ẩn nút trên Sidebar, `FormMainShell` kiểm tra lại `SessionManager.CurrentRole` trong sự kiện điều hướng và chặn thao tác tài chính/quản trị bằng logic cấp Action. Backend cũng bảo vệ các endpoint bằng JWT và `[Authorize(Roles = ...)]`.
+
+Để kiểm thử theo đề, đăng nhập bằng `admin01`, `cashier01` và `ware01` với mật khẩu demo `123456`. API đăng nhập ánh xạ `admin01` sang `admin` và `ware01` sang `warehouse01` trong dữ liệu mẫu hiện có.
+
+Trong POS, nhập số điện thoại rồi nhấn Enter để xem tên và hạng thành viên. Để trống số điện thoại khi bán cho khách vãng lai. Sau khi nhập đủ tiền khách đưa, nhấn F9 hoặc bấm **Thanh toán**. Chạy `dotnet ef database update` trong project API để áp dụng migration `AllowGuestOrders` trước khi thử bán cho khách vãng lai.

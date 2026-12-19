@@ -1,3 +1,4 @@
+﻿using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -5,63 +6,100 @@ namespace MiniSupermarket.WinForms
 {
     public partial class FormLogin : Form
     {
-        // Khởi tạo HttpClient trỏ đến địa chỉ của Web API Backend (cổng HTTPS 7138)
-        private static readonly HttpClient _client = new HttpClient
+        private static readonly HttpClient _client = new()
         {
-            BaseAddress = new Uri("https://localhost:7138/api/")
+            BaseAddress = new Uri("https://localhost:7138/api/"),
+            Timeout = TimeSpan.FromSeconds(15)
         };
 
         public FormLogin()
         {
             InitializeComponent();
+            ActiveControl = txtUser;
         }
 
-        // Sự kiện khi người dùng bấm nút Đăng nhập
         private async void btnLogin_Click(object sender, EventArgs e)
         {
             string username = txtUser.Text.Trim();
             string password = txtPass.Text.Trim();
 
-            // Kiểm tra ràng buộc cơ bản phía Client
-            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+            if (username.Length == 0 || password.Length == 0)
             {
-                MessageBox.Show("Vui lòng nhập đầy đủ tài khoản và mật khẩu!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                lblStatus.Text = "Vui lòng nhập tài khoản và mật khẩu.";
+                (username.Length == 0 ? txtUser : txtPass).Focus();
                 return;
             }
 
+            lblStatus.Text = string.Empty;
+            btnLogin.Text = "Đang đăng nhập…";
+            btnLogin.Enabled = txtUser.Enabled = txtPass.Enabled = chkShowPassword.Enabled = false;
+
+            LoginResult? session = null;
             try
             {
-                // Đóng gói dữ liệu gửi lên endpoint POST /api/auth/login
-                var loginData = new { Username = username, Password = password };
-                var response = await _client.PostAsJsonAsync("auth/login", loginData);
+                using var response = await _client.PostAsJsonAsync("auth/login", new { Username = username, Password = password });
+                if (IsDisposed) return;
 
-                if (response.IsSuccessStatusCode)
+                if (response.StatusCode == HttpStatusCode.Unauthorized)
                 {
-                    // Đọc chuỗi JSON trả về từ Server khi đăng nhập thành công
-                    var jsonString = await response.Content.ReadAsStringAsync();
-                    using var doc = JsonDocument.Parse(jsonString);
-
-                    // Trích xuất Token và Role lưu vào lớp tĩnh SessionManager dùng chung toàn ứng dụng
-                    SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
-                    SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
-
-                    MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                    // Mở Form điều hướng chính (FormMain) để truy cập Quản lý Nhóm hàng & Quản lý Khách hàng
-                    FormMain mainForm = new FormMain();
-                    this.Hide();
-                    mainForm.ShowDialog();
-                    this.Close(); // Đóng hẳn ứng dụng khi form chính tắt
+                    lblStatus.Text = "Sai tài khoản hoặc mật khẩu.";
+                    return;
                 }
-                else
+
+                if (!response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    lblStatus.Text = $"Máy chủ báo lỗi (HTTP {(int)response.StatusCode}).";
+                    return;
+                }
+
+                session = await response.Content.ReadFromJsonAsync<LoginResult>();
+                if (IsDisposed) return;
+
+                if (string.IsNullOrWhiteSpace(session?.Token) || string.IsNullOrWhiteSpace(session.Role))
+                {
+                    lblStatus.Text = "Máy chủ trả về phiên đăng nhập không hợp lệ.";
+                    return;
                 }
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                MessageBox.Show("Lỗi kết nối đến Server: " + ex.Message, "Lỗi hệ thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (!IsDisposed)
+                {
+                    lblStatus.Text = ex.HttpRequestError == HttpRequestError.SecureConnectionError
+                        ? "Không thiết lập được HTTPS. Hãy kiểm tra chứng chỉ của API."
+                        : "Không kết nối được máy chủ. Hãy kiểm tra API đang chạy.";
+                }
+                return;
             }
+            catch (OperationCanceledException)
+            {
+                if (!IsDisposed) lblStatus.Text = "Máy chủ phản hồi quá lâu. Vui lòng thử lại.";
+                return;
+            }
+            catch (JsonException)
+            {
+                if (!IsDisposed) lblStatus.Text = "Máy chủ trả về dữ liệu đăng nhập không hợp lệ.";
+                return;
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    btnLogin.Text = "Đăng nhập";
+                    btnLogin.Enabled = txtUser.Enabled = txtPass.Enabled = chkShowPassword.Enabled = true;
+                }
+            }
+
+            SessionManager.JwtToken = session.Token;
+            SessionManager.CurrentRole = session.Role;
+            SessionManager.CurrentUsername = session.Username ?? username;
+
+            using var mainForm = new FormMainShell();
+            Hide();
+            mainForm.ShowDialog();
+            Close();
         }
+
+        private sealed record LoginResult(string? Token, string? Role, string? Username);
     }
 }

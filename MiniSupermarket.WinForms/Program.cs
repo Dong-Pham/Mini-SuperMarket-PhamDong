@@ -10,7 +10,6 @@ namespace MiniSupermarket.WinForms
         {
             ApplicationConfiguration.Initialize();
 
-            // Thay đổi Form khởi chạy đầu tiên là FormLogin
             Application.Run(new FormLogin());
         }
     }

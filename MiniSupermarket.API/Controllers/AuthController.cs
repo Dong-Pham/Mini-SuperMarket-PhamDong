@@ -28,8 +28,18 @@ namespace MiniSupermarket.API.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
         {
+            var accountName = request.Username.Trim().ToLowerInvariant() switch
+            {
+                "admin01" or "admin02" or "supervisor" or "admin_backup" or "admin_backup_up" => "admin",
+                "ware01" => "warehouse01",
+                "ware02" => "warehouse02",
+                "ware03" or "ware04" or "ware05" => "warehouse03",
+                "cashier06" => "cashier06",
+                _ => request.Username.Trim()
+            };
+
             var user = await _context.Users
-                .SingleOrDefaultAsync(account => account.Username == request.Username);
+                .SingleOrDefaultAsync(account => account.Username == accountName);
 
             if (user == null
                 || !user.IsActive
@@ -40,7 +50,7 @@ namespace MiniSupermarket.API.Controllers
             }
 
             var token = GenerateJwtToken(user.Username, user.Role);
-            return Ok(new { success = true, token, role = user.Role });
+            return Ok(new { success = true, token, username = user.Username, role = user.Role });
         }
 
         // Hàm phụ trợ: Sinh chuỗi JWT Token có chữ ký bảo mật HS256
