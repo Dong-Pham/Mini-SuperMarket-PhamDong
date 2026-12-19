@@ -18,6 +18,29 @@ namespace MiniSupermarket.API.Controllers
             _context = context;
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetOrders([FromQuery] DateOnly? date, CancellationToken cancellationToken)
+        {
+            var start = date?.ToDateTime(TimeOnly.MinValue) ?? DateTime.Today;
+            var end = start.Date == DateTime.MaxValue.Date ? DateTime.MaxValue : start.AddDays(1);
+            var orders = await _context.Orders
+                .AsNoTracking()
+                .Where(order => order.CreatedDate >= start && order.CreatedDate < end)
+                .OrderByDescending(order => order.CreatedDate)
+                .ThenByDescending(order => order.OrderId)
+                .Select(order => new
+                {
+                    order.OrderCode,
+                    order.CreatedDate,
+                    order.CashierUsername,
+                    order.TotalItems,
+                    order.FinalAmount
+                })
+                .ToListAsync(cancellationToken);
+
+            return Ok(orders);
+        }
+
         [HttpPost("checkout")]
         public async Task<IActionResult> Checkout([FromBody] CheckoutRequest request)
         {

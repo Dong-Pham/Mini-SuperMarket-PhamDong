@@ -9,6 +9,15 @@ namespace MiniSupermarket.WinForms
             InitializeComponent();
         }
 
+        public FormProductManagement(bool viewOnly) : this()
+        {
+            if (!viewOnly) return;
+
+            txtBarcode.ReadOnly = txtProductName.ReadOnly = true;
+            nudPrice.Enabled = nudStock.Enabled = cboCategory.Enabled = false;
+            btnAdd.Visible = btnUpdate.Visible = btnDelete.Visible = false;
+        }
+
         private async void FormProductManagement_Load(object sender, EventArgs e)
         {
             await LoadCategoriesAsync();

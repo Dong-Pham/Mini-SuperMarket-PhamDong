@@ -53,15 +53,17 @@ namespace MiniSupermarket.WinForms
             {
                 case "ADMIN":
                     btnPOS.Visible = btnCategory.Visible = btnProduct.Visible = true;
+                    btnOrders.Visible = true;
                     btnCustomer.Visible = btnReports.Visible = btnUserManage.Visible = true;
                     break;
                 case "CASHIER":
-                    btnPOS.Visible = btnCustomer.Visible = true;
-                    btnCategory.Visible = btnProduct.Visible = btnReports.Visible = btnUserManage.Visible = false;
+                    btnPOS.Visible = btnCustomer.Visible = btnProduct.Visible = btnOrders.Visible = true;
+                    btnProduct.Text = "📦 Xem sản phẩm";
+                    btnCategory.Visible = btnReports.Visible = btnUserManage.Visible = false;
                     break;
                 case "WAREHOUSE":
                     btnCategory.Visible = btnProduct.Visible = true;
-                    btnPOS.Visible = btnCustomer.Visible = btnReports.Visible = btnUserManage.Visible = false;
+                    btnPOS.Visible = btnCustomer.Visible = btnOrders.Visible = btnReports.Visible = btnUserManage.Visible = false;
                     break;
                 default:
                     MessageBox.Show("Tài khoản chưa được cấp quyền hạn hợp lệ!", "Cảnh báo",
@@ -101,8 +103,16 @@ namespace MiniSupermarket.WinForms
 
         private void btnProduct_Click(object sender, EventArgs e)
         {
-            if (!IsRole("Admin", "Warehouse")) { DenyAction(); return; }
-            OpenChildForm(new FormProductManagement(), "QUẢN LÝ THÔNG TIN SẢN PHẨM & KHO HÀNG", btnProduct);
+            if (!IsRole("Admin", "Warehouse", "Cashier")) { DenyAction(); return; }
+            bool viewOnly = IsRole("Cashier");
+            OpenChildForm(new FormProductManagement(viewOnly),
+                viewOnly ? "DANH SÁCH SẢN PHẨM" : "QUẢN LÝ THÔNG TIN SẢN PHẨM & KHO HÀNG", btnProduct);
+        }
+
+        private void btnOrders_Click(object sender, EventArgs e)
+        {
+            if (!IsRole("Admin", "Cashier")) { DenyAction(); return; }
+            OpenChildForm(new FormOrderHistory(), "LỊCH SỬ ĐƠN HÀNG", btnOrders);
         }
 
         private void btnCustomer_Click(object sender, EventArgs e)

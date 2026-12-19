@@ -12,6 +12,7 @@ namespace MiniSupermarket.WinForms
         private Button btnPOS = null!;
         private Button btnCategory = null!;
         private Button btnProduct = null!;
+        private Button btnOrders = null!;
         private Button btnCustomer = null!;
         private Button btnReports = null!;
         private Button btnUserManage = null!;
@@ -29,6 +30,7 @@ namespace MiniSupermarket.WinForms
             btnPOS = new Button();
             btnCategory = new Button();
             btnProduct = new Button();
+            btnOrders = new Button();
             btnCustomer = new Button();
             btnReports = new Button();
             btnUserManage = new Button();
@@ -46,11 +48,11 @@ namespace MiniSupermarket.WinForms
             lblLogo.Height = 86;
             lblLogo.TextAlign = ContentAlignment.MiddleCenter;
 
-            Button[] buttons = { btnPOS, btnCategory, btnProduct, btnCustomer, btnReports, btnUserManage };
+            Button[] buttons = { btnPOS, btnCategory, btnProduct, btnOrders, btnCustomer, btnReports, btnUserManage };
             string[] texts = { "🛒 Bán hàng (POS)", "📁 Quản lý Danh mục", "📦 Quản lý Sản phẩm",
-                "👥 Quản lý Khách hàng", "📊 Báo cáo Doanh thu", "🛡 Quản trị Tài khoản" };
+                "🧾 Đơn hàng", "👥 Quản lý Khách hàng", "📊 Báo cáo Doanh thu", "🛡 Quản trị Tài khoản" };
             EventHandler[] handlers = { btnPOS_Click, btnCategory_Click, btnProduct_Click,
-                btnCustomer_Click, btnReports_Click, btnUserManage_Click };
+                btnOrders_Click, btnCustomer_Click, btnReports_Click, btnUserManage_Click };
             // WinForms docks Top controls from the last child to the first.
             for (int i = buttons.Length - 1; i >= 0; i--)
             {
