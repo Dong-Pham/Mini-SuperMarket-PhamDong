@@ -157,3 +157,67 @@ Ngoài việc ẩn nút trên Sidebar, `FormMainShell` kiểm tra lại `Session
 Để kiểm thử theo đề, đăng nhập bằng `admin01`, `cashier01` và `ware01` với mật khẩu demo `123456`. API đăng nhập ánh xạ `admin01` sang `admin` và `ware01` sang `warehouse01` trong dữ liệu mẫu hiện có.
 
 Trong POS, nhập số điện thoại rồi nhấn Enter để xem tên và hạng thành viên. Để trống số điện thoại khi bán cho khách vãng lai. Sau khi nhập đủ tiền khách đưa, nhấn F9 hoặc bấm **Thanh toán**. Chạy `dotnet ef database update` trong project API để áp dụng migration `AllowGuestOrders` trước khi thử bán cho khách vãng lai.
+
+---
+
+# Buổi 5 - ADO.NET, Stored Procedure, SqlTransaction & API Checkout POS
+
+## 1. Ứng dụng Console thực hành (`Lab05_Tiet1_AdoNet`)
+
+Project Console .NET 8.0 sử dụng `Microsoft.Data.SqlClient` với menu chạy 4 bài thực hành trong `Lab05_Tiet1_AdoNet/Program.cs`:
+
+- `Exercises/Bai1_DemSanPham_Scalar.cs`: Đếm tổng số mặt hàng trong bảng `Products` bằng `ExecuteScalar()`.
+- `Exercises/Bai2_CapNhatTonKho_NonQuery.cs`: Cập nhật tồn kho an toàn bằng `ExecuteNonQuery()` kết hợp `SqlParameter` (`SqlDbType.Int`).
+- `Exercises/Bai3_DocDanhSach_DataReader.cs`: Đọc và hiển thị danh sách sản phẩm bằng `SqlDataReader`.
+- `Exercises/Bai4_ThucHanhTransaction.cs`: Chuyển bài thực hành Tiết 4 vào thư mục `Exercises` (đã gỡ project rời `ThucHanhTransaction_Tiet4` khỏi solution) để kiểm chứng `SqlTransaction` và `Rollback()` khi trừ tồn kho SP 1 với `WITH (UPDLOCK)` rồi giả lập lỗi (`150 → 145 → Rollback → 150`).
+
+## 2. Tra cứu mã vạch & mô hình ngắt kết nối (`AdoProductController.cs`)
+
+Route: `api/ado-products`
+
+- `GET /api/ado-products/barcode/{barcode}`: Tra cứu nhanh sản phẩm theo mã vạch bằng `SqlDataReader` (`CommandBehavior.SingleRow`, `SqlDbType.VarChar(50)`).
+- `GET /api/ado-products/disconnected-cache`: Nạp dữ liệu sản phẩm vào `DataTable` bằng `SqlDataAdapter.Fill()` (mô hình ngắt kết nối).
+- `GET /api/ado-products/filter-stock?minStock={n}`: Lọc các sản phẩm có `StockQuantity <= minStock`.
+- `GET /api/ado-products/category-counts`: Thống kê số lượng sản phẩm theo từng danh mục bằng `DataTable`.
+
+## 3. Báo cáo bằng Stored Procedure (`ReportsController.cs`)
+
+Script SQL: `MiniSupermarket.API/Sql/Lab05_Tiet3_Reports.sql`  
+DTO: `MiniSupermarket.API/Models/CashierRevenueDto.cs`  
+Route: `api/Reports`
+
+- `GET /api/Reports/revenue-by-cashier` → thực thi `dbo.sp_GetRevenueByCashier`.
+- `GET /api/Reports/revenue-by-date-range?fromDate=...&toDate=...` → thực thi `dbo.sp_GetRevenueByDateRange`.
+- `GET /api/Reports/top5-selling-products` → thực thi `dbo.sp_GetTop5SellingProducts`.
+
+## 4. API Thanh toán & Hủy hóa đơn POS bọc trong `SqlTransaction` (`CheckoutController.cs`)
+
+DTO: `MiniSupermarket.API/Models/CheckoutDtos.cs` (`CartItemCheckoutDto`, `CheckoutRequestDto`)  
+Route: `api/Checkout`
+
+- `POST /api/Checkout`: Thực hiện trọn vẹn luồng thanh toán trong một `SqlTransaction`:
+  1. Tạo hóa đơn trong `Orders` và lấy mã khóa chính tự tăng bằng `OUTPUT INSERTED.OrderId` kết hợp `ExecuteScalar()`.
+  2. Kiểm tra tồn kho thực tế bằng `SELECT ... WITH (UPDLOCK)` và lưu chi tiết vào `OrderDetails`.
+  3. Trừ tồn kho trong `Products` (kèm điều kiện `StockQuantity >= @Qty`).
+  4. Cộng điểm thưởng trong `Customers` (`10.000đ = 1 điểm`).
+  5. Gọi `Commit()` khi toàn bộ bước thành công; gọi `Rollback()` an toàn khi phát sinh lỗi và trả về `400 BadRequest` (hoặc `500` nếu lỗi khi `Rollback`).
+- `DELETE /api/Checkout/cancel/{orderId}` (bài tập mở rộng): Kiểm tra hóa đơn (hỗ trợ `CustomerId` nullable), hoàn trả tồn kho `Products`, khấu trừ điểm thưởng `Customers`, xóa `OrderDetails` trước rồi xóa `Orders` trong `SqlTransaction`.
+
+Tất cả câu lệnh ADO.NET đều dùng khối `using`, `SqlParameter` khai báo rõ `SqlDbType` để chống SQL Injection và kiểm tra hợp lệ dữ liệu đầu vào (`Quantity > 0`, `UnitPrice >= 0`, `ProductId > 0`, `CashierUsername` tối đa 50 ký tự).
+
+## 5. Kết quả kiểm thử & đối soát SQL Server (`.\SQLEXPRESS`, `PhamDongMiniSupermarketDb`)
+
+- **Build:**
+  - `dotnet build MiniSupermarket.API\MiniSupermarket.API.csproj --no-restore` → `0 Warning(s), 0 Error(s)`.
+  - `dotnet build Lab05_Tiet1_AdoNet\Lab05_Tiet1_AdoNet.csproj --no-restore` → `0 Warning(s), 0 Error(s)`.
+- **Bài 4 (`Lab05_Tiet1_AdoNet`):** Tồn kho SP 1 trước giao dịch `150` → trừ tạm thời `145` → giả lập lỗi → `Rollback()` → khôi phục đúng `150`.
+- **Kịch bản 1 (`POST /api/Checkout` hợp lệ):** Trả về `200 OK` (`orderId: 16`, `totalItems: 5`, `finalAmount: 55000`, `rewardPointsAdded: 5`); DB cập nhật `OrderDetails` 2 dòng, `SP 1: 150 → 148`, `SP 5: 320 → 317`, điểm `KH 1: 120 → 125`.
+- **Kịch bản 2 (`POST /api/Checkout` vượt tồn kho, SP 2 mua 999 > 40):** Trả về `400 BadRequest` và tự động `Rollback`; không sinh hóa đơn rác (`TOP 1 OrderId` vẫn là `16`), `SP 1` giữ nguyên `148`, điểm `KH 1` giữ nguyên `125`.
+- **Kịch bản 3 (`DELETE /api/Checkout/cancel/16`):** Trả về `200 OK`; hoàn trả `SP 1 → 150`, `SP 2 → 40`, `SP 5 → 320`, `KH 1 → 120`, xóa sạch `OrderDetails` và `Orders` của hóa đơn `16` (đã reseed `dbo.Orders` về `15` để sẵn sàng kiểm thử tiếp trên Swagger UI).
+- **Kịch bản 4 (`DELETE /api/Checkout/cancel/99999`):** Trả về `400 BadRequest` với thông báo không tìm thấy hóa đơn.
+
+## 6. Ghi chú chạy lại
+
+- Chạy script `MiniSupermarket.API/Sql/Lab05_Tiet3_Reports.sql` trên SQL Server nếu database mới chưa có các Stored Procedure báo cáo.
+- Mở `MiniSupermarket.API` để kiểm thử các endpoint ADO.NET, Reports và Checkout trên Swagger UI.
+- Chạy `Lab05_Tiet1_AdoNet` để thực hành lần lượt 4 bài Console (1–4).
