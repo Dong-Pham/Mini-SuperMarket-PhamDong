@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MiniSupermarket.API", "Mini
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MiniSupermarket.WinForms", "MiniSupermarket.WinForms\MiniSupermarket.WinForms.csproj", "{5A0B5C26-E778-4F30-927A-7889FF899560}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lab05_Tiet1_AdoNet", "Lab05_Tiet1_AdoNet\Lab05_Tiet1_AdoNet.csproj", "{2AAD414F-1818-7062-A53B-9253C189F201}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,18 @@ Global
 		{5A0B5C26-E778-4F30-927A-7889FF899560}.Release|x64.Build.0 = Release|Any CPU
 		{5A0B5C26-E778-4F30-927A-7889FF899560}.Release|x86.ActiveCfg = Release|Any CPU
 		{5A0B5C26-E778-4F30-927A-7889FF899560}.Release|x86.Build.0 = Release|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Debug|x64.Build.0 = Debug|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Debug|x86.Build.0 = Debug|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Release|x64.ActiveCfg = Release|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Release|x64.Build.0 = Release|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Release|x86.ActiveCfg = Release|Any CPU
+		{2AAD414F-1818-7062-A53B-9253C189F201}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
